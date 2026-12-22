@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СЕЙФ САНТЫ</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Courier New',monospace; background:#04140a; color:#7CFC98;
+         min-height:100vh; overflow-x:hidden; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px; }
+  h1 { color:#FF3B3B; text-align:center; margin:18px 0; letter-spacing:2px; font-size:22px; }
+  .btn { display:block; margin:18px auto; padding:15px 26px; font-family:inherit;
+         font-size:17px; font-weight:bold; letter-spacing:1px; cursor:pointer;
+         background:#7CFC98; color:#04140a; border:none; border-radius:8px; }
+  .btn:active { transform:scale(.96); }
+  .back { background:none; color:#4a8f60; border:1px solid #1FA84F; font-size:14px; padding:8px 18px; }
+  .hint { text-align:center; color:#4a8f60; font-size:13px; margin-top:12px; }
+  #barwrap { position:relative; height:64px; border:2px solid #1FA84F; border-radius:8px;
+             background:rgba(255,255,255,.03); overflow:hidden; cursor:pointer;
+             touch-action:manipulation; }
+  #zone { position:absolute; top:0; height:100%; background:rgba(31,168,79,.55);
+          border-left:2px solid #7CFC98; border-right:2px solid #7CFC98; }
+  #marker { position:absolute; top:4px; width:4px; height:56px; background:#FFD700; }
+  #vault { font-size:64px; text-align:center; margin:10px 0; }
+  #lockInfo { text-align:center; font-size:16px; margin-bottom:6px; }
+  .res { text-align:center; display:none; }
+  .res .code { font-size:30px; color:#FFD700; letter-spacing:3px; margin:14px 0; }
+  .res .rank { font-size:19px; color:#FF3B3B; margin:10px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔓 СЕЙФ САНТЫ</h1>
+  <div id="gameBlock">
+    <div id="lockInfo">Замок 1/5 — тапни, когда маркер в зелёной зоне!</div>
+    <div id="vault">🔒</div>
+    <div id="barwrap"><div id="zone"></div><div id="marker"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:16px;margin-top:8px">
+      <span>Очки: <b id="sScore">0</b></span><span>Промахи: <b id="sMiss">0</b></span>
+    </div>
+  </div>
+
+  <div class="res" id="resBlock">
+    <h1>СЕЙФ ВЗЛОМАН!</h1>
+    <p>Ваши очки: <b id="srScore" style="font-size:28px;color:#FFD700"></b></p>
+    <p class="rank" id="srRank"></p>
+    <p>Код взломщика:</p>
+    <div class="code" id="srCode"></div>
+    <p class="hint">Покажи этот экран или пришли скриншот — результат идёт в протокол Гринча.</p>
+  </div>
+
+  <a href="games.html" style="text-decoration:none"><button class="btn back">← в развлечения</button></a>
+</div>
+
+<script>
+let locks=0,sScore=0,sMiss=0,mvT=null,pos=0,dir=1,speed=1.6,zoneL=30,zoneW=26;
+function newLock(){zoneW=Math.max(12,26-locks*3);zoneL=10+Math.random()*(80-zoneW);
+ const z=document.getElementById('zone');z.style.left=zoneL+'%';z.style.width=zoneW+'%';
+ speed=1.6+locks*0.45;}
+function updSafe(){document.getElementById('sScore').textContent=sScore;
+ document.getElementById('sMiss').textContent=sMiss;}
+newLock();
+mvT=setInterval(()=>{pos+=dir*speed;if(pos>=100){pos=100;dir=-1;}if(pos<=0){pos=0;dir=1;}
+ document.getElementById('marker').style.left=pos+'%';},16);
+document.getElementById('barwrap').addEventListener('pointerdown',()=>{
+ const hit=pos>=zoneL&&pos<=zoneL+zoneW;
+ if(hit){const center=zoneL+zoneW/2;const acc=1-Math.abs(pos-center)/(zoneW/2);
+  sScore+=10+Math.round(10*acc);locks++;updSafe();newLock();
+  document.getElementById('lockInfo').textContent='Замок '+Math.min(locks+1,5)+'/5 — скорость растёт!';
+  if(locks>=5){clearInterval(mvT);document.getElementById('vault').textContent='🔓';
+   document.getElementById('srScore').textContent=sScore;
+   document.getElementById('srRank').textContent=sScore>=90?'ГРИНЧ-ЛЕГЕНДА':sScore>=70?'ВЗЛОМЩИК-ВИРТУОЗ':
+    sScore>=50?'УВЕРЕННЫЙ ВЗЛОМЩИК':'СТАЖЁР-МЕДВЕДЬ';
+   document.getElementById('srCode').textContent='AG-'+(sScore*137+29);
+   document.getElementById('gameBlock').style.display='none';
+   document.getElementById('resBlock').style.display='block';}}
+ else{sMiss++;sScore=Math.max(0,sScore-5);updSafe();}});
+</script>
+</body>
+</html>

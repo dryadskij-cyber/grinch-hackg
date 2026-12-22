@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТАЙНОЕ ГОЛОСОВАНИЕ</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Courier New',monospace; background:#04140a; color:#7CFC98;
+         min-height:100vh; overflow-x:hidden; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px; }
+  h1 { color:#FF3B3B; text-align:center; margin:18px 0; letter-spacing:2px; font-size:22px; }
+  .btn { display:block; margin:18px auto; padding:15px 26px; font-family:inherit;
+         font-size:17px; font-weight:bold; letter-spacing:1px; cursor:pointer;
+         background:#7CFC98; color:#04140a; border:none; border-radius:8px; }
+  .btn.red { background:#FF3B3B; color:#fff; }
+  .btn:active { transform:scale(.96); }
+  .back { background:none; color:#4a8f60; border:1px solid #1FA84F; font-size:14px; padding:8px 18px; }
+  input[type=text] { width:100%; padding:12px; font-family:inherit; font-size:16px; margin:8px 0;
+          background:#0a2415; border:1px solid #1FA84F; color:#7CFC98; border-radius:6px; }
+  .hint { text-align:center; color:#4a8f60; font-size:13px; margin-top:12px; }
+  .cand { display:block; padding:12px; margin:8px 0; border:1px solid #1FA84F;
+          border-radius:8px; font-size:17px; cursor:pointer; }
+  .cand input { width:auto; margin-right:10px; }
+  .res { text-align:center; display:none; }
+  .res .code { font-size:30px; color:#FFD700; letter-spacing:3px; margin:14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🕵 ТАЙНОЕ ГОЛОСОВАНИЕ</h1>
+  <div id="voteBlock">
+    <p style="text-align:center;font-size:14px">Кто из агентов, по-твоему, втайне больше всех
+       мечтает украсть праздник? Голос тайный — имя будет зашифровано.</p>
+    <input type="text" id="vName" placeholder="Твой позывной (имя или кличка)">
+    <div id="cands"></div>
+    <button class="btn red" onclick="vote()">ЗАШИФРОВАТЬ ГОЛОС</button>
+    <p class="hint">Полученный код пришли учителю в личку — он расшифрует.</p>
+  </div>
+
+  <div class="res" id="resBlock">
+    <h1>ГОЛОС ЗАШИФРОВАН</h1>
+    <p>Твоя шифрограмма:</p>
+    <div class="code" id="vrCode"></div>
+    <p class="hint">Сделай скриншот и отправь учителю. Голос тайный — даже Гринч не узнает.</p>
+  </div>
+
+  <a href="games.html" style="text-decoration:none"><button class="btn back">← в развлечения</button></a>
+</div>
+
+<script>
+const CANDIDATES=["Имя 1","Имя 2","Имя 3","Имя 4","Имя 5"]; /* ВПИШИТЕ ИМЕНА ЗДЕСЬ */
+const candsBox=document.getElementById('cands');
+CANDIDATES.forEach((n,i)=>{const l=document.createElement('label');l.className='cand';
+ l.innerHTML='<input type="radio" name="cand" value="'+i+'">'+n;candsBox.appendChild(l);});
+function vote(){const sel=document.querySelector('input[name="cand"]:checked');
+ if(!sel){alert('Выбери агента!');return;}
+ document.getElementById('vrCode').textContent='GR-'+(parseInt(sel.value)*17+41);
+ document.getElementById('voteBlock').style.display='none';
+ document.getElementById('resBlock').style.display='block';}
+</script>
+</body>
+</html>

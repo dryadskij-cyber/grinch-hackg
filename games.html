@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АВАРИЙНЫЙ ПРОТОКОЛ ГРИНЧА</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Courier New',monospace; background:#1a0505; color:#FFC94D;
+         min-height:100vh; overflow-x:hidden; }
+  .screen { display:none; max-width:640px; margin:0 auto; padding:20px 16px; min-height:100vh; }
+  .screen.active { display:block; }
+  h1 { color:#FF4444; text-align:center; margin:18px 0; letter-spacing:2px; font-size:22px;
+       text-shadow:0 0 12px rgba(255,68,68,.6); }
+  #term { white-space:pre-wrap; font-size:15px; line-height:1.7; min-height:44vh; }
+  .cursor { display:inline-block; width:9px; height:16px; background:#FFC94D;
+            animation:blink .7s infinite; vertical-align:middle; }
+  @keyframes blink { 50% { opacity:0; } }
+  .btn { display:block; margin:18px auto; padding:15px 26px; font-family:inherit;
+         font-size:17px; font-weight:bold; letter-spacing:1px; cursor:pointer;
+         background:#FFC94D; color:#1a0505; border:none; border-radius:8px; }
+  .btn.red { background:#FF4444; color:#fff; }
+  .btn:active { transform:scale(.96); }
+  .hint { text-align:center; color:#a06a3a; font-size:13px; margin-top:12px; }
+  .warn { border:1px dashed #FF4444; padding:10px; margin:14px 0; font-size:14px;
+          text-align:center; color:#FF8888; border-radius:6px; }
+</style>
+</head>
+<body>
+
+<div id="scrTerm" class="screen active">
+  <h1>⚠ АВАРИЙНЫЙ ПРОТОКОЛ ⚠</h1>
+  <div id="term"></div><span class="cursor"></span>
+  <button id="btnGo" class="btn" style="display:none">ВВЕСТИ КОД ДОСТУПА</button>
+</div>
+
+<div id="scrFun" class="screen">
+  <h1>🎭 ПОДВАЛ РАЗВЛЕЧЕНИЙ</h1>
+  <div class="warn">ДОСТУП РАЗРЕШЁН. ТЫ ВНУТРИ. ДЕРЖИ ЯЗЫК ЗА ЗУБАМИ.</div>
+  <button class="btn red" onclick="location.href='safe.html'">🔓 ВСКРЫТЬ СЕЙФ САНТЫ</button>
+  <button class="btn" onclick="location.href='vote.html'">🕵 ТАЙНОЕ ГОЛОСОВАНИЕ</button>
+  <p class="hint">Каждое задание выдаёт свой код. Протокол неумолим.</p>
+</div>
+
+<script>
+const LINES=[
+"!!! СИГНАЛ ТРЕВОГИ: ПРАЗДНИК В ОПАСНОСТИ !!!",
+"> КАНАЛ ПЕРЕХВАЧЕН ИЗ ПОДВАЛА ГРИНЧА",
+"> СТАТУС ОХРАНЫ СЕЙФА: ОСЛАБЛЕНА",
+"> ВЕРБОВКА АГЕНТОВ: ЗАВЕРШЕНА",
+"> РАЗВЛЕКАЙСЯ, АГЕНТ. РАБОТА ЖДЁТ."
+];
+let li=0,ci=0;const term=document.getElementById('term');
+function type(){if(li>=LINES.length){document.getElementById('btnGo').style.display='block';return;}
+ if(ci===0)term.textContent+=(li?'\n':'');
+ if(ci<LINES[li].length){term.textContent+=LINES[li][ci++];setTimeout(type,35);}
+ else{li++;ci=0;setTimeout(type,500);}}
+type();
+document.getElementById('btnGo').onclick=()=>{document.getElementById('scrTerm').classList.remove('active');
+ document.getElementById('scrFun').classList.add('active');};
+</script>
+</body>
+</html>
