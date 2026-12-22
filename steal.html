@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НОЧНОЙ ВЫХОД ГРИНЧА</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Courier New',monospace; background:#050d1f; color:#BFD7FF;
+         min-height:100vh; overflow-x:hidden; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { color:#7FD4FF; text-align:center; margin:14px 0; letter-spacing:2px; font-size:21px; }
+  #hud { display:flex; justify-content:space-between; font-size:16px; margin-bottom:8px; }
+  #gArea { position:relative; height:64vh; background:linear-gradient(#050d1f,#0d1b3a);
+           border:2px solid #2a4a7f; border-radius:10px; overflow:hidden; touch-action:none; }
+  .fall { position:absolute; font-size:32px; user-select:none; pointer-events:none; }
+  #grinch { position:absolute; bottom:8px; font-size:46px; left:50%; transform:translateX(-50%);
+            pointer-events:none; }
+  .btn { display:block; margin:16px auto; padding:14px 26px; font-family:inherit; font-size:17px;
+         font-weight:bold; letter-spacing:1px; cursor:pointer; background:#7FD4FF; color:#050d1f;
+         border:none; border-radius:8px; }
+  .btn:active { transform:scale(.96); }
+  .back { background:none; color:#5a7ba6; border:1px solid #2a4a7f; font-size:14px; padding:8px 18px; }
+  .hint { text-align:center; color:#5a7ba6; font-size:13px; margin-top:10px; }
+  #overlay { position:absolute; left:8px; right:8px; top:8px; bottom:8px; display:flex; flex-direction:column;
+             align-items:center; justify-content:center; background:rgba(5,13,31,.88); text-align:center;
+             padding:20px; border-radius:8px; z-index:5; }
+  #overlay h2 { color:#FFD700; font-size:24px; margin-bottom:10px; }
+  #overlay p { font-size:16px; line-height:1.55; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)}
+                     50%{transform:translateX(6px)} 75%{transform:translateX(-4px)} }
+  .shake { animation:shake .3s; }
+  #flash { position:absolute; inset:0; background:rgba(255,60,60,.25); pointer-events:none;
+           opacity:0; transition:opacity .12s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>&#127769; НОЧНОЙ ВЫХОД ГРИНЧА</h1>
+  <div id="gArea">
+    <div id="hud"><span>&#127873; украдено: <b id="cnt">0</b></span><span>&#9201; <b id="time">45</b></span></div>
+    <div id="flash"></div>
+    <div id="grinch">&#129488;</div>
+    <div id="overlay">
+      <h2>МИССИЯ: УКРАСТИ ПОДАРКИ</h2>
+      <p>Веди Гринча пальцем вдоль низа экрана.<br><br>
+         &#127873; подарки — ловим.<br>
+         &#128680; прожекторы охраны — минус подарок!<br>
+         &#10052;&#65039; снежинка — плюс 2 секунды.</p>
+      <button class="btn" onclick="startGame()">НАЧАТЬ НОЧНОЙ ВЫХОД</button>
+    </div>
+  </div>
+  <p class="hint">Это тренировочная ночь. Настоящее ограбление — на ёлке.</p>
+  <a href="games.html" style="text-decoration:none"><button class="btn back">&#8592; в развлечения</button></a>
+</div>
+<script>
+const area=document.getElementById('gArea'),grinch=document.getElementById('grinch');
+let cnt=0,timeLeft=45,spawnT=null,secT=null,gx=50;
+area.addEventListener('pointermove',e=>{const r=area.getBoundingClientRect();
+ gx=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100));
+ grinch.style.left=gx+'%';});
+function updHud(){document.getElementById('cnt').textContent=cnt;
+ document.getElementById('time').textContent=timeLeft;}
+function startGame(){cnt=0;timeLeft=45;updHud();
+ document.getElementById('overlay').style.display='none';
+ if(spawnT)clearInterval(spawnT); if(secT)clearInterval(secT);
+ spawnT=setInterval(spawn,480);
+ secT=setInterval(()=>{timeLeft--;updHud();if(timeLeft<=0)endGame();},1000);}
+function spawn(){const r=Math.random();
+ const type=r<0.62?'gift':(r<0.87?'trap':'snow');
+ const e=document.createElement('div');e.className='fall';
+ e.textContent=type==='gift'?'\uD83C\uDF81':(type==='trap'?'\uD83D\uDEA8':'\u2744\uFE0F');
+ e.style.left=Math.random()*(area.clientWidth-40)+'px';e.style.top='-40px';
+ area.appendChild(e);
+ const sp=2.2+(45-timeLeft)*0.05;
+ const fall=setInterval(()=>{const t=parseFloat(e.style.top)+sp;e.style.top=t+'px';
+  if(t>area.clientHeight-72 && Math.abs(parseFloat(e.style.left)-grinch.offsetLeft)<48){
+   clearInterval(fall);e.remove();
+   if(type==='gift'){cnt++;updHud();}
+   else if(type==='trap'){cnt=Math.max(0,cnt-1);updHud();
+    area.classList.remove('shake');void area.offsetWidth;area.classList.add('shake');
+    const f=document.getElementById('flash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,120);}
+   else{timeLeft=Math.min(60,timeLeft+2);updHud();}}
+  else if(t>area.clientHeight+40){clearInterval(fall);e.remove();}},28);}
+function endGame(){clearInterval(spawnT);clearInterval(secT);
+ area.querySelectorAll('.fall').forEach(e=>e.remove());
+ const ov=document.getElementById('overlay');
+ ov.innerHTML='<h2>ПРАЗДНИК УКРАДЕН!</h2><p>Ночь удалась, агент. Гринч доволен.</p>'+
+  '<p style="font-size:24px;margin:10px 0">Подарков унесено: <b>'+cnt+'</b></p>'+
+  '<p style="font-size:20px;color:#7FD4FF">&#129488;: «'+(cnt>=25?'ВЕЛИКОЛЕПНО! Даже я так не умею.':cnt>=12?'Неплохо! У тебя есть талант злодея.':cnt>=5?'Стажёр. Но потенциал чувствуется.':'СРОЧНО НА ПЕРЕОБУЧЕНИЕ, агент!')+'»</p>'+
+  '<button class="btn" onclick="startGame()">ЕЩЁ НОЧЬ</button>';
+ ov.style.display='flex';}
+</script>
+</body>
+</html>
